@@ -957,6 +957,452 @@ svg.k1fig{height:clamp(190px,38vh,300px);width:auto;max-width:100%}
   .ending2 .end-top h2{font-size:22px;white-space:nowrap;line-height:1.3}
   .ending2 .end-sub .btn{white-space:nowrap;font-size:13px;padding-left:2px;padding-right:2px;letter-spacing:0}
 }
+/* ===== UI/UX ブラッシュアップ 第1周（ux_r1.css） ===== */
+/* ---- きまり（デザイントークン）：地は 1色、操作は 緑（primary）、「つぎ」は 金（accent）。正解は 青＋✓、まちがいは 朱＋✕（赤と 緑で くべつしない） ---- */
+:root{
+  --bg:#f6f4ee; --surface:#ffffff; --surface2:#f1efe7; --line:#d6d9cd; --line2:#b9bfb0;
+  --ink:#1d2f2d; --ink2:#43524f; --muted:#4f5f5c;
+  --primary:#1d5c52; --primary-d:#123f38; --primary-soft:#e5f0ec;
+  --accent:#f2b632; --accent-soft:#fff3d1; --accent-ink:#3a2a00;
+  --okc:#1b5fa3; --ok-bg:#e7f0fa; --ngc:#a8401a; --ng-bg:#fcede4;
+  --r-ctl:12px; --r-card:16px;
+  --focus:#0b57d0;
+}
+html,body{background:var(--bg);color:var(--ink)}
+#app,#app.light{background:var(--bg);color:var(--ink)}
+/* フォーカス：明るい 地でも 絵の 上でも 見える 2重の わく */
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 6px #fff}
+/* うごきは ひかえめ：ずっと うごく ものは なくす */
+.node.current .disc,.here,.box.empty:after,.awin .v:empty:after{animation:none!important}
+
+/* ---- ボタン：形は 2しゅるい（primary＝つぎに おす もの／ふつう） ---- */
+.btn,.light .btn,.dialog .btn{min-height:52px;padding:10px 22px;border-radius:var(--r-ctl);font-size:18px;font-weight:800;
+  background:var(--surface);color:var(--primary);border:2px solid var(--line2);box-shadow:none}
+.btn.primary,.light .btn.primary,.dialog .btn.primary{background:var(--primary);color:#fff;border-color:var(--primary-d)}
+.btn.ghost,.light .btn.ghost{background:var(--surface);color:var(--primary);border-color:var(--line2)}
+.btn.warm,.light .btn.warm,.dialog .btn.warm{background:var(--ng-bg);color:var(--ngc);border-color:#e2b9a4;box-shadow:none}
+.btn.big{min-height:60px;font-size:20px;padding:12px 32px;min-width:220px}
+.btn:active:not(:disabled){transform:translateY(1px);box-shadow:none}
+.btn.small{min-height:48px;font-size:16px}
+.btn.next-go .next-to{font-size:15px;opacity:1}
+
+/* ---- 上の バー：左＝もどる、まん中＝いまの 画面の 名前、右＝道具 ---- */
+.topbar,.light .topbar{min-height:52px;gap:8px}
+.tool,.light .tool,.light .topbar .tool{min-height:48px;min-width:48px;padding:6px 12px;border-radius:var(--r-ctl);background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:15px;font-weight:700}
+.light .topbar .tl,.topbar .tl{display:inline}
+.tool .tcount{margin-left:6px;font-size:15px;color:var(--primary)}
+.tmid{flex:1;min-width:0;display:flex;align-items:center}
+.tmid .qname{font-size:18px;font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.brand,.light .brand{color:var(--ink);font-size:15px;flex:1}
+.brand img,.light .brand img{width:30px;height:30px}
+.title-scene~*,.main:has(.title-scene) .brand{display:none}
+#app:has(.title-scene) .topbar .tmid{visibility:hidden}
+
+/* ---- 絵の 画面（タイトル・章・エンディング）：字は 絵に のせず、白い 板の 上 ---- */
+.title-scene,.chapter-scene,.ending2{border:0;border-radius:var(--r-card);background:#0f1b16}
+.title-plate,.ch-plate,.hero-plate{background:var(--surface)!important;color:var(--ink);border:1px solid var(--line)!important;box-shadow:0 6px 24px rgb(0 0 0 / .18)}
+.title-plate h1{color:var(--primary-d)}
+.title-plate h1 small{color:var(--ink2)}
+.eyebrow,.light .eyebrow{color:var(--ink2)}
+.title-plate p{color:var(--ink);font-size:17px}
+.title-actions .btn{min-height:56px}
+.title-credit{background:#ffffffe6;color:var(--ink2)}
+.ch-plate{border-top:6px solid var(--c)!important}
+.ch-head h2,.hero-plate .ch-head h2{color:var(--ink)}
+.ch-label{color:var(--ink2)}
+.ch-story{color:var(--ink);font-size:17px}
+.ch-learn{color:var(--ink)}
+.ch-learn span{color:var(--ink2)}
+.ch-learn b{color:var(--ink)}
+@media (max-aspect-ratio:5/4){ .ch-plate{border-radius:0;border-left:0!important;border-right:0!important;border-bottom:0!important;box-shadow:none} .title-plate{margin-top:-24px} }
+
+/* ---- 地図 ---- */
+.map-hero{border:0;border-radius:var(--r-card);height:clamp(84px,15vh,150px)}
+.map-hero:not(.star-band) .hero-plate{display:none}
+@media (max-width:819px){ .map-hero .hero-pic{height:clamp(84px,13vh,120px)} .map-hero:not(.star-band){display:block} }
+.map-scroll{gap:10px}
+.area,.area.slim{background:var(--surface);border:1px solid var(--line);border-left:8px solid var(--c);border-radius:var(--r-card);color:var(--ink)}
+.area:before,.area.slim:before,.area.slim.fogged:before{display:none}
+.area-title,.area-title.as-btn{background:transparent;border:0;color:var(--ink);padding:4px 6px}
+.area-title strong,.area.slim .slim-row strong{color:var(--ink)}
+.area-title small,.area.slim .slim-row small{color:var(--ink2)}
+.area-badge{background:var(--cs,var(--c));color:#fff;box-shadow:none;font-size:18px}
+.ch-peek{color:var(--primary)}
+.slim-row{color:var(--ink);min-height:56px}
+.slim-check{background:var(--primary);color:#fff}
+.slim-open{color:var(--primary);border:1px solid var(--line2);background:var(--surface);min-height:40px;display:grid;place-items:center}
+.area.slim.fogged{background:var(--surface2);border-left-color:var(--line2);border-style:solid}
+.area.slim.fogged .slim-row strong{color:var(--ink2)}
+.area.slim.fogged .area-badge{background:#8a948f;filter:none}
+.area.slim.fogged .ch-icon{opacity:.55;filter:grayscale(1)}
+.lockmark{margin-left:auto;font-size:18px;opacity:.8}
+.slim-close{background:var(--surface);color:var(--primary);border:1px solid var(--line2);min-height:48px}
+/* マス */
+.node,.node .lab{color:var(--ink)}
+.node .lab{background:transparent;font-size:15px;font-weight:800;padding:0 2px}
+.node .disc{background:var(--surface);border:3px solid var(--c);box-shadow:none}
+.node.cleared .disc{background:color-mix(in srgb,var(--c) 22%,#fff)}
+.node.cleared .disc:after{background:var(--primary);color:#fff;border:2px solid #fff}
+.node.locked .disc{background:var(--surface2);border-color:var(--line2);filter:none;opacity:1}
+.node.locked .disc img{opacity:.4;filter:grayscale(1)}
+.node.locked .lab{color:var(--ink2);background:transparent}
+.node.locked .disc:after{background:var(--surface);border:2px solid var(--line2)}
+.node .num{background:var(--surface);color:var(--ink);border:2px solid var(--cs,var(--c))}
+.node:after{background:repeating-linear-gradient(90deg,var(--line2) 0 8px,transparent 8px 14px);height:4px}
+.node.current .disc{box-shadow:0 0 0 5px var(--accent);border-color:var(--ink)}
+.here{background:var(--accent);color:var(--accent-ink);box-shadow:none;font-size:15px}
+.here:after{border-top-color:var(--accent)}
+.node.redo .disc{border-color:var(--ngc);box-shadow:0 0 0 4px #f3c3ad}
+.redo-badge{background:var(--ngc);border-color:#fff;font-size:13px}
+/* 下の 「すすむ」 */
+.map-note{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);min-height:72px;padding:8px 10px;gap:10px}
+.map-note img{height:52px}
+.map-note p{color:var(--ink);font-size:16px;flex:1;min-width:0}
+.map-note p strong{color:var(--ink)}
+.map-note #to-next{flex:none;min-width:132px}
+.map-note .jumon-btn{flex:none}
+@media (max-width:520px){ .map-note img{display:none} .map-note .jumon-btn .tl{display:none} .map-note p{font-size:15px;line-height:1.5} }
+.star-card .slim-row{border-color:transparent!important}
+.star-lock{color:var(--ink2)}
+
+/* ---- 問題画面 ---- */
+.qtop{justify-content:center;min-height:24px}
+.qtop:empty{display:none}
+.qtop .dots{max-width:none}
+.dots i{width:18px;height:18px;background:var(--surface);border:2px solid var(--line2)}
+.dots i.ok{background:var(--okc);border-color:var(--okc)}
+.dots i.ng{background:var(--ngc);border-color:var(--ngc)}
+.dots i.now{background:var(--surface);border:3px solid var(--ink)}
+.dots.many i{width:14px;height:14px;font-size:9px}
+.qpanel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:none}
+.story{font-size:clamp(19px,2.1vw,24px);line-height:1.75;color:var(--ink)}
+.story b{background:var(--accent-soft)}
+.wtag{font-size:14px}
+/* こたえの 窓は「いま 入れる □」の 名前だけ（数は 式の □に 出る） */
+.awin,.awin.ng,.awin.ok{border:0;background:transparent;min-height:48px;padding:0 4px;justify-content:flex-start}
+.awin .v{display:none}
+.awin small{font-size:16px;color:var(--ink)}
+.awin small b{color:var(--primary)}
+.awin.idle{opacity:1}
+.awin-sp{flex:1}
+/* テンキー */
+.key{background:var(--surface);border:2px solid var(--line);border-bottom-width:4px;color:var(--ink);border-radius:var(--r-ctl)}
+.key.del{color:var(--ink);font-size:18px}
+.key.go{background:var(--primary);border-color:var(--primary-d);color:#fff;font-size:18px}
+.key.go.next{background:var(--accent);border-color:#c58f12;color:var(--accent-ink)}
+.key.go.wait{background:var(--okc);border-color:#124477;color:#fff}
+.key.go.hold{background:var(--surface2);border-color:var(--line2);color:var(--ink)}
+.keypad.done .key:not(.go),.keypad.done .key:not(.go):disabled{opacity:.3}
+.kohaku-btn{background:var(--accent-soft);border:2px solid #e8cf86;color:var(--accent-ink);min-height:52px;font-size:17px}
+.memo-toggle{min-height:52px}
+/* □ */
+.box{background:#fff}
+.box.ok,.eq .box.ok{color:var(--okc);border-color:var(--okc);background:var(--ok-bg)}
+.box.ng{color:var(--ngc);border-color:var(--ngc);background:var(--ng-bg);text-decoration:line-through 3px var(--ngc)}
+.box.star-ans{color:var(--okc);border-color:var(--okc);background:var(--ok-bg)}
+/* えらぶ もんだい */
+.choice{background:var(--surface);border:2px solid var(--line);border-bottom-width:5px;color:var(--ink);min-height:64px}
+.choice.ok{background:var(--ok-bg);border-color:var(--okc);color:var(--okc)}
+.choice.ok:before{content:"✓ ";font-weight:900}
+.choice.ng{background:var(--ng-bg);border-color:var(--ngc);color:var(--ngc);text-decoration:line-through 2px}
+.choice.ng:before{content:"✕ ";font-weight:900;display:inline-block;text-decoration:none}
+/* お知らせ欄 */
+.feedback.hint{background:var(--accent-soft);border:1px solid #e8cf86;color:var(--accent-ink)}
+.feedback.ok{background:var(--ok-bg);border:1px solid #b5cde8;color:var(--okc)}
+.okmsg{color:var(--okc)}
+.okmsg span{background:var(--okc)}
+.oknote{color:var(--accent-ink);background:var(--accent-soft);border-color:#e8cf86}
+.feedback.ng{background:var(--ng-bg);border:1px solid #e9bfa8;color:#7a2f12}
+.feedback .fx{font-size:17px}
+.ngmark{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--ngc);color:#fff;font-weight:900;margin-right:.4em;font-size:.9em}
+.feedback .fx.stop b{color:var(--ngc)}
+.hnav{min-height:44px;font-size:15px;color:var(--accent-ink);border-color:#e8cf86}
+.compare .mine{background:var(--ng-bg)}.compare .right{background:var(--ok-bg)}
+.compare span{font-size:15px}
+.more-chip{background:var(--ink);font-size:15px}
+/* ことばの もんだい：たんいは 式の 下 */
+.wans.units-bar{flex-direction:row;align-items:center;border:0;background:transparent;min-height:0;padding:0;gap:10px;width:100%;justify-content:center}
+.wans.units-bar .wlabel{flex:none}
+.wans .units{flex:0 1 auto;gap:8px}
+.wans .unit{min-width:64px;min-height:52px;font-size:20px;flex:0 1 auto;padding:4px 12px}
+.unit{background:var(--surface);border:2px solid var(--line);border-bottom-width:4px;color:var(--ink)}
+.unit[aria-pressed="true"]{background:var(--primary);border-color:var(--primary-d);color:#fff}
+.unit.ng,.unit[aria-pressed="true"].ng{background:var(--ng-bg);border-color:var(--ngc);color:var(--ngc);text-decoration:line-through 2px}
+.wlabel{color:var(--ink2);font-size:16px}
+.wf small{color:var(--ink2);font-size:14px}
+.wf button{border:2px solid var(--line2);border-bottom-width:4px}
+.wf button.ng{background:var(--ng-bg);border-color:var(--ngc);color:var(--ngc)}
+.wf button.ok{background:var(--ok-bg);border-color:var(--okc);color:var(--okc)}
+.ophelp{color:var(--ink2)!important;font-size:15px;margin:-2px 0 0!important}
+.wmsg{color:var(--ngc);font-size:16px}
+/* タイムアタック */
+.ta-time{color:var(--primary-d);background:var(--primary-soft)}
+.ta-time.urgent{color:var(--ngc);background:var(--ng-bg)}
+.ta-count{color:var(--ink2)}
+.ta-count strong{color:var(--primary-d)}
+.awin .over{background:var(--ngc);font-size:15px;top:-10px;left:0;transform:none}
+
+/* ---- はじめの 画面・けっか ---- */
+.result{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);gap:14px}
+.result h2{color:var(--ink)}
+.result p{color:var(--ink2);font-size:17px}
+.result .big{color:var(--primary-d)}
+.result .big small{color:var(--ink2)}
+.result img.char{height:min(150px,20vh)}
+.result.intro img.char{height:min(120px,16vh)}
+.facts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0}
+.facts span{display:inline-block;padding:6px 14px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);color:var(--ink);font-size:16px;font-weight:800}
+.facts b{color:var(--primary-d)}
+.result .facts{color:var(--ink)}
+.startbar{display:flex;flex-direction:column;align-items:center;gap:10px}
+.notepanel .note{color:var(--ink)}
+.note{background:#fdf7e6;border:2px solid #e3cf9d;box-shadow:none}
+.note p{font-size:17px}
+.stats div{background:var(--surface2);color:var(--ink2)}
+.stats strong{color:var(--primary-d)}
+.redo-item{background:var(--ng-bg);border-color:#e9bfa8;color:#7a2f12}
+.redo-item.done{background:var(--primary-soft);border-color:#b8d3c8;color:var(--primary-d)}
+.ta-msg{color:var(--ngc)!important;background:var(--ng-bg)}
+
+/* ---- まどうしょ ---- */
+.book-head h2{color:var(--ink)}
+.book-head small{color:var(--ink2);font-size:16px}
+.book-head img{width:72px}
+.page{background:#fdf7e6;border:2px solid #e3cf9d;box-shadow:none;color:#3b3220}
+.page h3{color:#7a5310;font-size:16px}
+.page.locked{background:var(--surface2);border:2px dashed var(--line2);color:var(--ink2);padding:12px 18px}
+.page.locked h3{color:var(--ink2);margin-bottom:2px}
+.page.locked .txt{font-size:16px;line-height:1.6}
+.page-choices button{min-height:56px;min-width:72px;font-size:20px;background:var(--surface);border:2px solid #d9bf85;border-bottom-width:4px;color:#4a3a10}
+.page-choices button.ng{background:var(--ng-bg);border-color:var(--ngc);color:var(--ngc);text-decoration:line-through 2px}
+.wrote-msg{color:var(--primary-d)}
+
+/* ---- エンディング：字は 下の 白い 板（絵に かさねない） ---- */
+.ending2:after{display:none}
+.end-panel{background:var(--surface);color:var(--ink);border-radius:var(--r-card) var(--r-card) 0 0;padding:12px 16px 14px}
+.end-top h2{color:var(--primary-d);text-shadow:none}
+.end-next{color:var(--ink2)}
+.end-page{background:var(--surface2);border:1px solid var(--line);color:var(--ink)}
+.end-page small{color:var(--ink2);font-size:13px}
+.rec{background:var(--surface2);border:1px solid var(--line);color:var(--ink)}
+.rec small{color:var(--ink2);font-size:14px}
+.end-lock{color:var(--ink);font-size:16px}
+.end-sub .btn{color:var(--primary);background:var(--surface);border-color:var(--line2)}
+@media (max-width:520px){ .ending2 .end-top h2{color:var(--primary-d)} .ending2 .end-next{text-shadow:none} }
+
+/* ---- 月の しょこ ---- */
+.star-menu .hero-plate{border-top:4px solid var(--accent)!important}
+.hero-plate .ch-label{color:var(--ink2)}
+.hero-pages{color:var(--ink)}.hero-pages b{color:var(--primary-d)}
+.star-msg{color:var(--ngc)}
+.star-mode{background:var(--surface);border:1px solid var(--line);color:var(--ink);box-shadow:none}
+.star-mode strong{color:var(--ink)}
+.star-mode small{color:var(--ink2)}.star-mode small b{color:var(--primary-d)}
+.star-mode .go{background:var(--primary);color:#fff;box-shadow:none}
+.star-rule{background:var(--surface2);border:1px solid var(--line);color:var(--ink)}
+.star-rule b{color:var(--primary-d)}
+.sr{background:var(--surface);border:1px solid var(--line);color:var(--ink2);opacity:1}
+.sr img{opacity:.35;filter:grayscale(1)}
+.sr.got{color:var(--ink);border-color:var(--primary)}
+.sr.got img{opacity:1;filter:none}
+.sr.got span:after{content:" ✓";color:var(--primary)}
+.sr small{color:var(--ink2)}
+.star-combo{color:var(--ngc)}
+.hearts span.on{color:#c4362b}
+
+/* ---- ダイアログ ---- */
+.modal{background:#1d2f2dcc;backdrop-filter:none}
+.dialog{max-width:calc(100vw - 24px);border-radius:var(--r-card)}
+.dialog p{color:var(--ink2);font-size:16px;overflow-wrap:anywhere}
+.dialog .row{flex-wrap:wrap}
+.dialog .row .btn{min-width:0;flex:1 1 120px}
+.setting small{color:var(--ink2)}
+.toggle{min-width:84px;min-height:48px;font-size:16px;font-weight:800;border:2px solid var(--line2);background:var(--surface);color:var(--ink)}
+.toggle.on{background:var(--primary);color:#fff;border-color:var(--primary-d)}
+.howto-list b{color:var(--primary-d)}
+.jtab{color:var(--ink2)}
+.toast{background:var(--ink);border-color:var(--ink);color:#fff;font-size:16px}
+.set-credit{color:var(--ink2)}
+
+/* ---- レイアウト：iPad たて（820×1180）は 1れつ（大きい テンキーを 下に）。2れつは 横長の 画面だけ ---- */
+@media (min-width:820px) and (max-aspect-ratio:1/1){
+  .qmain{display:flex;flex-direction:column;gap:12px}
+  .qmain>.qbottom{width:min(560px,100%)!important;align-self:center}
+  .keypad,.pad-top{width:100%;max-width:none}
+  .keypad.dec{width:100%}
+  .key{min-height:72px;font-size:32px}
+  .key.del,.key.go{font-size:22px}
+  .kohaku-btn,.memo-toggle{min-height:56px}
+  .eq{font-size:clamp(44px,8vw,80px)}
+}
+@media (min-width:820px) and (min-aspect-ratio:1/1){
+  .qmain>.qbottom{width:clamp(300px,28vw,360px)}
+  .key{min-height:60px;font-size:28px}
+}
+/* スマホ：キーは 52px いじょう */
+@media (max-width:520px){
+  .key{min-height:54px;font-size:27px}
+  .keypad{gap:6px}
+  .story{font-size:19px;line-height:1.65}
+  .tool .tl{display:none}
+  .topbar #tb-back .tl{display:inline}
+  .tmid .qname{font-size:17px}
+}
+@media (max-width:520px) and (max-height:820px){
+  .key{min-height:50px;font-size:25px}
+  .story{font-size:18px;line-height:1.55}
+  .awin,.kohaku-btn,.memo-toggle{min-height:48px}
+  .unit,.wans .unit{min-height:48px}
+}
+
+/* ===== 第1周 見直し（v2 の スクショで 見つけた もの） ===== */
+/* 門（30もん）・まとめ（20もん）：点が 390幅で はみ出す → 2行に おりかえし、のこり回数の 札は 点の 上に */
+.qtop{flex-wrap:wrap;row-gap:6px}
+.qtop .dots{flex-wrap:wrap;justify-content:center;max-width:100%;flex:1 1 100%}
+.qtop .lives{min-width:0;flex:none;font-size:15px}
+@media (max-width:520px){ .dots.many i{width:13px;height:13px} .dots{gap:4px} }
+/* ことばの もんだい：メッセージの 2行ぶんを はじめから とっておく（あとから ふえて たんいの ボタンに 重ならない） */
+.wform{justify-content:flex-start}
+#wmsg{min-height:2.7em;line-height:1.35;margin:0}
+#wmsg:empty{visibility:hidden}
+/* 4けたの こたえ（1058 など）が 箱から はみ出さない */
+.wf button{width:auto;min-width:clamp(56px,7vw,80px);padding:0 6px}
+/* じゅもん入力：390幅では 6列（キーを 48px いじょうに） */
+@media (max-width:520px){ .jkeys{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px} .jk{min-height:48px} }
+/* ヒントの「まえの ヒント」も 48px */
+.hnav{min-height:48px}
+.slim-open{min-height:48px;min-width:64px}
+/* 地図：上の 絵の 下に できる 黒い すきま・1つめの 地域の 上の 空きを なくす */
+@media (max-width:819px){ .map-hero:not(.star-band){height:auto} }
+.path{padding-top:36px}
+/* 390幅：アプリ名は 画面に 入りきらないので 出さない（アイコンだけ。読みあげには のこす） */
+@media (max-width:520px){ .brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} }
+
+/* ===== UI/UX ブラッシュアップ 第2周（ux_r2.css） ===== */
+/* ---- 第2周：iPad・パソコンで 問題を もっと 大きく ／ 空いた 枠を なくす ／ しるしで 伝える ---- */
+
+/* 1. 問題文と 式：画面の 幅と 高さの 両方で きめる（iPad 縦で 問題文 約24px・途中式 約48px）。390幅は 今までどおり */
+@media (min-width:600px){
+  .story{font-size:clamp(20px,calc(1.2vw + 1.2vh),28px);line-height:1.7}
+  .eq{font-size:clamp(40px,calc(3.2vw + 2.8vh),72px)}
+  .eq.steps{font-size:clamp(32px,calc(3vw + 2vh),56px)}
+  .choice{font-size:clamp(22px,calc(1.4vw + 1.4vh),30px);min-height:72px}
+  .choices{width:min(760px,100%);grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .wtag{font-size:15px}
+  .note p{font-size:clamp(17px,calc(.9vw + .9vh),21px)}
+  .note h3,.note .nt{font-size:clamp(18px,calc(1vw + 1vh),22px)}
+  .wf small{font-size:15px}
+  .wf button{height:clamp(50px,6vh,64px);font-size:clamp(24px,calc(1.3vw + 1.3vh),32px);min-width:clamp(64px,8vw,96px)}
+  .wop{font-size:clamp(24px,calc(1.3vw + 1.3vh),32px)}
+  .wlabel{font-size:17px}
+  .ophelp{font-size:16px}
+  #wmsg{font-size:17px}
+}
+
+/* 2. まちがいの お知らせ：大きな 色の 枠を やめ、ことばの 行だけに 色（空いた 枠を 見せない） */
+.feedback.ng{background:transparent;border-color:transparent;align-items:flex-start;justify-content:center}
+.feedback.ng .fx{flex:none;align-self:stretch;height:auto;min-height:0;background:var(--ng-bg);border:1px solid #e9bfa8;border-radius:12px;padding:8px 14px;color:#7a2f12}
+.feedback.ok{background:transparent;border-color:transparent;justify-content:center;align-items:flex-start}
+.feedback.ok .okmsg{flex:none;height:auto;min-height:0;background:var(--ok-bg);border:1px solid #b5cde8;border-radius:12px;padding:8px 18px}
+
+/* 3. けっか：ごうかくは ✓、もう一どは ↻（色だけに しない）。絵と 数字の あいだを つめる */
+.resmark{display:inline-grid;place-items:center;width:1.3em;height:1.3em;border-radius:50%;margin-right:.35em;font-size:.85em;vertical-align:.06em;color:#fff}
+.res-ok .resmark{background:var(--okc)}
+.res-ng .resmark{background:var(--ngc)}
+.result{gap:10px}
+.result .big{margin:-4px 0}
+
+/* 4. エンディング（横長）：記録の 枠が 下まで のびない・下の ボタンの 字が 折れない */
+.end-recs{align-items:start}
+.end-acts .btn{white-space:nowrap;font-size:16px;padding:8px 10px}
+.end-acts{align-self:start}
+
+/* 5. 月の しょこ：モードの カードが 縦に のびて 中が 空く → 中身の 高さに */
+.star-modes{flex:none;align-items:start}
+.star-mode{min-height:0}
+
+/* 6. じゅもん：4文字ずつの まとまりで 折りかえす */
+.jcode{gap:6px 16px}
+.jcode .jg{display:inline-flex;gap:3px}
+
+/* 7. えらぶ もんだい（iPad 縦）：選択肢は 縦 1列の 大きな ボタン（親指でも ねらいやすい） */
+@media (min-width:600px) and (orientation:portrait){
+  .choices{grid-template-columns:1fr;width:min(560px,100%);gap:14px}
+  .choice{min-height:84px;font-size:32px}
+}
+
+/* ===== UI/UX ブラッシュアップ 第3周（ux_r3.css） ===== */
+/* ---- 第3周：のこった はみ出し・コントラスト・横長の 2列・体験版 ---- */
+
+/* 1. 地域名ボタン（820/1366）：「▶」が ボタンの 外に 出ない（名前は 2行まで 折りかえす） */
+.area.row>.area-title strong{white-space:normal;line-height:1.25}
+.area-title.as-btn>div{flex:1 1 auto;min-width:0}
+.ch-peek{flex:none}
+
+/* 2. まだ ひらいていない 地域の 番号札：灰色を こく（白い 字と 3.1:1 → 5.9:1） */
+.area.slim.fogged .area-badge{background:#5d6763;color:#fff}
+/* 九九パズルの「？」の マス：オレンジの 字（3.0:1）→ こい 朱（7:1 いじょう） */
+.ktable .cell.q{color:#8f3510}
+
+/* 3. えらぶ もんだい（横長）：テンキーが ないので 2列に しない。ヒントは 問題の 下 */
+.qmain:has(>.qbottom>.nopad){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.qmain>.qbottom:has(>.nopad){width:auto;height:auto;flex-direction:row;justify-content:center}
+
+/* 4. 地図（390幅） */
+@media (max-width:520px){
+  /* クリアした 地域の 行：記録（クリア・チャレンジの 点・タイム）は 名前の 下の 2行めに（切れて「クリ…」に ならない） */
+  .area.slim.done .slim-row{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"c i n o" "c i s o";column-gap:8px;row-gap:0;align-items:center}
+  .area.slim.done .slim-row .slim-check{grid-area:c}
+  .area.slim.done .slim-row .ch-icon{grid-area:i}
+  .area.slim.done .slim-row strong{grid-area:n;align-self:end}
+  .area.slim.done .slim-row small{grid-area:s;align-self:start;white-space:normal;overflow:visible;text-overflow:clip;font-size:15px;line-height:1.4}
+  .area.slim.done .slim-row .slim-open{grid-area:o}
+  /* 下の 帯：こはくの ことばを 上の 行に、「すすむ ▶」を 下の 行に 大きく */
+  .map-note{flex-wrap:wrap;row-gap:8px}
+  .map-note p{flex:1 1 100%;font-size:16px}
+  .map-note #to-next{flex:1 1 auto;min-height:56px;font-size:20px}
+}
+
+/* 5. タイトル（390幅）：ボタンが 3つの ときは 同じ はばで 縦に。作者表記が ボタンに 重ならない */
+@media (max-width:520px){
+  .title-actions:has(>:nth-child(3)) .btn{flex:1 1 100%}
+  .title-plate{padding-bottom:36px}
+}
+
+/* 6. 体験版の おわり：つぎに おすのは「製品版」だけ。「地図へ もどる」は ふつうの ボタン */
+#trial-map{background:var(--surface);color:var(--primary);border-color:var(--line2)}
+.trial-msg{font-size:17px;line-height:1.75;color:var(--ink)}
+
+/* 7. 背の ひくい 横長（スマホ 横向き 844×390 など）：第2周の「大きな 文字」は 高さが たりないので 前の 大きさに。
+      上の バー・●・テンキーを つめて、テンキー 4行（48px）と ヒントが 画面に おさまる */
+@media (max-height:500px) and (orientation:landscape){
+  .story{font-size:17px;line-height:1.55}
+  .eq{font-size:clamp(28px,4.4vh + 2vw,40px)}
+  .eq.steps{font-size:clamp(24px,4vh + 1.6vw,34px)}
+  .choice{font-size:20px;min-height:52px}
+  .choices{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+  .wf small{font-size:13px}
+  .wf button{height:48px;font-size:22px;min-width:56px}
+  .wop{font-size:22px}
+  #wmsg{font-size:15px;min-height:2.6em}
+  .note p{font-size:16px}
+  .topbar,.light .topbar{min-height:48px}
+  .tool,.light .tool,.light .topbar .tool{min-height:48px;padding:4px 10px}
+  .qtop{min-height:14px}
+  .dots i{width:13px;height:13px}
+  .key{min-height:48px;height:48px;font-size:22px}
+  .keypad{gap:6px}
+  .kohaku-btn{min-height:48px}
+  .memo-toggle{min-height:48px}
+  .dialog{max-height:calc(100vh - 16px);overflow-y:auto}
+  .title-plate h1{font-size:28px}
+  .title-plate p{font-size:15px;line-height:1.6}
+  .title-plate{max-height:calc(100% - 16px);overflow-y:auto}
+  /* ヒントが 出ている ときは ヒントを 全はばで 上に、ひっ算メモは その 下（スクロール）。ヒントが 102px幅に つぶれて 読めなかった */
+  #qwork{flex-wrap:wrap}
+  #qwork>#fb:not(:empty){flex:1 1 100%;height:auto;max-height:none}
+}
+
 </style>
 </head>
 <body>
@@ -2020,11 +2466,12 @@ function areaFogged(areaIdx){
    画面：タイトル
    ========================================================= */
 let screen = 'title';
-function setLight(on){ app.classList.toggle('light', !!on); document.querySelector('meta[name=theme-color]').content = on ? '#f6f4ec' : '#151c1b'; }
+function setLight(on){ app.classList.add('light'); document.querySelector('meta[name=theme-color]').content = '#f6f4ee'; }
 function topbar(opts={}){
   const back = opts.back ? `<button class="tool" id="tb-back" aria-label="もどる">◀<span class="tl"> ${opts.back}</span></button>` : '';
-  const tools = opts.tools===false ? '' : `<div class="tools">${opts.book!==false?`<button class="tool" id="tb-book" aria-label="まどうしょ">📖<span class="tl"> まどうしょ</span></button>`:''}<button class="tool" id="tb-set" aria-label="せってい">⚙<span class="tl"> せってい</span></button></div>`;
-  return `<header class="topbar">${back}<div class="brand">${img('icon.png','', '')}<span>あんずと算数の<ruby>冒険<rt>ぼうけん</rt></ruby> 〜3年<ruby>編<rt>へん</rt></ruby>〜</span></div>${tools}</header>`;
+  const tools = opts.tools===false ? '' : `<div class="tools">${opts.book!==false?`<button class="tool" id="tb-book" aria-label="まどうしょ ${PAGE_ORDER.filter(k=>S.pages[k]).length}/${PAGE_ORDER.length}ページ">📖<span class="tl"> まどうしょ</span><b class="tcount">${PAGE_ORDER.filter(k=>S.pages[k]).length}/${PAGE_ORDER.length}</b></button>`:''}<button class="tool" id="tb-set" aria-label="せってい">⚙<span class="tl"> せってい</span></button></div>`;
+  const mid = opts.mid != null ? `<div class="tmid">${opts.mid}</div>` : opts.brand ? `<div class="brand">${img('icon.png','', '')}<span>あんずと算数の<ruby>冒険<rt>ぼうけん</rt></ruby> 〜3年<ruby>編<rt>へん</rt></ruby>〜</span></div>` : '<div class="tmid"></div>';
+  return `<header class="topbar">${back}${mid}${tools}</header>`;
 }
 function bindTop(backFn){
   const b = $('#tb-back'); if (b) b.onclick = backFn || showMap;
@@ -2038,7 +2485,7 @@ function showTitle(){
   <main class="main"><section class="title-scene">${picture('title_scene.webp','title_scene_portrait.webp','bg scene','はじまりの 門の 前で 月を 見上げる あんずと こはく')}
     <div class="title-plate"><span class="eyebrow">あんずと<ruby>魔道書<rt>まどうしょ</rt></ruby> シリーズ</span>
       <h1 class="serif">あんずと<br>算数の<ruby>冒険<rt>ぼうけん</rt></ruby><small>〜3年<ruby>編<rt>へん</rt></ruby>〜 月の まどうしょ</small></h1>
-      <p>3年生に なった あんずの もとに、月の しょこから 新しい まどうしょが とどいた。まだ 白紙の ページを うめながら、こはくと いっしょに 9つの 場所を たびしよう。</p>
+      <p ${cont ? 'hidden' : ''}>3年生に なった あんずの もとに、月の しょこから 新しい まどうしょが とどいた。まだ 白紙の ページを うめながら、こはくと いっしょに 9つの 場所を たびしよう。</p>
       <div class="title-actions">
         <button class="btn primary" id="go">${cont ? 'つづきから' : 'はじめる'}</button>
         ${cont ? '<button class="btn ghost" id="book">まどうしょを ひらく</button>' : ''}
@@ -2156,7 +2603,7 @@ function showMap(scrollTo){
   const redo = redoTargets();
   const curIsBlocked = NODES[cur] && NODES[cur].type==='test' && blockedTest(NODES[cur].id).length>0 && !S.settings.unlockAll;
   const hereIdx = curIsBlocked && redo.length ? NODES.findIndex(x=>x.id===redo[0]) : cur;
-  let html = `${topbar()}<main class="main ${isDone('goal') ? 'all-clear' : ''}" style="gap:8px">${heroHTML()}
+  let html = `${topbar({brand:true})}<main class="main ${isDone('goal') ? 'all-clear' : ''}" style="gap:8px">${heroHTML()}
     <div class="map-scroll" id="mapscroll">`;
   const hereArea = NODES[hereIdx] ? NODES[hereIdx].area : -1;
   AREAS.forEach((A, ai)=>{
@@ -2166,14 +2613,14 @@ function showMap(scrollTo){
     const ci = CH_OF_AREA[ai];
     // たたむ：クリアした エリア（ひらいて いない とき）・まだ 行けない エリア。いま すすめて いる エリアは ひらく
     if (fog){
-      html += `<section class="area slim fogged" style="--c:${A.color}" id="area-${ai}"><div class="slim-row"><span class="area-badge">${A.no}</span>${ci!==undefined ? img(CHAPTERS[ci].icon,'ch-icon','') : ''}<strong>${A.name}</strong><small>${ai===1?'はじまりの門を ひらこう':`${AREAS[ai-1].name}の さいごの マスを クリアすると ひらくよ`}</small></div></section>`;
+      html += `<section class="area slim fogged" style="--c:${A.color}" id="area-${ai}"><div class="slim-row"><span class="area-badge">${A.no}</span>${ci!==undefined ? img(CHAPTERS[ci].icon,'ch-icon','') : ''}<strong>${A.name}</strong><span class="lockmark" aria-label="まだ ひらいていない">🔒</span></div></section>`;
       return;
     }
     if (allDone && (ai!==hereArea || isDone('goal')) && !MAP_OPEN[ai]){ // ゲームクリア後は ぜんぶ たたんで 月の しょこを 見せる
       html += `<section class="area slim done" style="--c:${A.color}" id="area-${ai}"><button class="slim-row as-btn" data-open="${ai}" aria-label="${A.name}（クリア）を ひらく"><span class="slim-check">✓</span>${ci!==undefined ? img(CHAPTERS[ci].icon,'ch-icon','') : img('node_gate.png','ch-icon','')}<strong>${A.name}</strong><small>${areaSummary(ai)}</small><span class="slim-open">ひらく ▼</span></button></section>`;
       return;
     }
-    html += `<section class="area row ${ai===GOAL_AREA?'goal-area':''}" style="--c:${A.color}" id="area-${ai}">
+    html += `<section class="area row ${ai===GOAL_AREA?'goal-area':''}" style="--c:${A.color};--cs:${(AREA_TEXT[A.color]||[A.color])[0]}" id="area-${ai}">
       ${(()=>{ const canOpen = ci!==undefined;
         const inner = `<span class="area-badge">${A.no}</span>${ci!==undefined ? img(CHAPTERS[ci].icon,'ch-icon','') : ''}<div><strong>${A.name}</strong>${allDone && ai!==GOAL_AREA ? `<small>${areaSummary(ai)}</small>` : ''}</div>${canOpen?'<span class="ch-peek" aria-hidden="true">▶</span>':''}`;
         return canOpen ? `<button class="area-title as-btn" data-ch="${ci}" aria-label="${A.name}の 章の とびらを 見る">${inner}</button>` : `<div class="area-title">${inner}</div>`; })()}
@@ -2195,7 +2642,7 @@ function showMap(scrollTo){
   });
   html += starCardHTML();
   html += `</div>
-    <div class="map-note">${img('kohaku_idle.png','','こはく')}<p id="mapmsg"></p><button class="tool jumon-btn" id="to-jumon" aria-label="ふっかつの じゅもん">📜<span class="tl"> じゅもん</span></button></div>
+    <div class="map-note">${img('kohaku_idle.png','','こはく')}<p id="mapmsg"></p><button class="btn primary" id="to-next" hidden>すすむ ▶</button><button class="tool jumon-btn" id="to-jumon" aria-label="ふっかつの じゅもん">📜<span class="tl"> じゅもん</span></button></div>
   </main>`;
   paint(html);
   bindTop(showTitle);
@@ -2204,6 +2651,8 @@ function showMap(scrollTo){
     : curIsBlocked && redo.length ? `<strong>こはく：</strong>まず「${NODE[redo[0]].title}」を やりなおそう。${redo.length>1 ? `（やりなおしは あと ${redo.length}つ）` : 'それが おわったら チャレンジに もう一ど ちょうせんだ！'}`
     : (curN.type==='fun' ? `<strong>こはく：</strong>つぎは「${curN.title}」。おたのしみだにゃ！` : `<strong>こはく：</strong>つぎは「${curN.title}」だにゃ。`);
   const ts = $('#to-star'); if (ts) ts.onclick = ()=>{ if (performance.now() < guardUntil) return; startStar(); };
+  { const nb = $('#to-next'), t = nextTarget(); if (nb && (t || starOpen())){ nb.hidden = false; nb.textContent = t ? 'すすむ ▶' : '月の しょこへ ▶';
+      nb.onclick = ()=>{ if (performance.now() < guardUntil) return; t ? goNext(t) : startStar(); }; } }
   const tj = $('#to-jumon'); if (tj) tj.onclick = ()=>{ if (performance.now() < guardUntil) return; showJumon('show'); };
   app.querySelectorAll('[data-open]').forEach(b=> b.onclick = ()=>{ if (performance.now() < guardUntil) return; const ai = +b.dataset.open; MAP_OPEN[ai] = true; showMap(ai); });
   app.querySelectorAll('[data-close]').forEach(b=> b.onclick = ()=>{ if (performance.now() < guardUntil) return; delete MAP_OPEN[+b.dataset.close]; showMap(); });
@@ -2249,7 +2698,8 @@ function renderQ(){
   if (q.kind==='word') s.w = { a:'', b:'', c:'', op:'', unit:'', act:'a', ng:{} };
   const dots = s.list.length <= 30 ? `<div class="dots ${s.list.length>20?'many':''}" aria-hidden="true">${s.list.map((x,k)=>`<i class="${k<s.idx ? (s.res[k]?'ok':'ng') : k===s.idx?'now':''} ${x.kind==='word'?'w':''}"></i>`).join('')}</div>` : '';
   const lives = s.mode==='gate' ? gateLivesHTML() : '';
-  const head = s.mode==='star' ? starHeadHTML() : `<div class="qtop">${ribbonHTML(n)}<span class="qname">${sq(esc(s.title))}</span>${lives}${s.mode==='ta' ? '' : dots}</div>`;
+  const head = s.mode==='star' || s.mode==='ta' ? '' : `<div class="qtop" role="img" aria-label="${s.list.length}もんの うち ${s.idx+1}もんめ">${lives}${dots}</div>`;
+  const qmid = `<span class="qname">${sq(esc(s.mode==='star' ? STAR_MODES[s.starMode] : s.title))}</span>`;
   const ta = s.mode==='star' ? starBarHTML() : s.mode==='ta' ? `<div class="ta-bar"><div class="ta-time" id="ta-time">${s.left}</div><div class="ta-track"><div class="ta-fill" id="ta-fill" style="width:${s.left/s.total*100}%"></div></div><div class="ta-count"><strong id="ta-c">${s.ok}</strong> / ${s.need}</div></div>` : '';
   let body = '';
   const memo = s.mode!=='ta' && s.mode!=='star' && needMemo(q);
@@ -2272,9 +2722,9 @@ function renderQ(){
   if (memo) s.memo = memoInit(q);
   else s.memo = null;
   const bottom = needPad(q)
-    ? `<div class="qbottom">${memo ? memoHTML() : ''}<div class="pad-top">${q.kind==='word' ? unitsBar : q.kind==='choice' ? '' : `<div class="awin" id="awin" aria-live="polite"><small id="awin-cap">こたえ</small><span class="v" id="awin-v"></span></div>`}${memo ? '<button type="button" class="memo-toggle" id="memotg">ひっ算<br>メモ</button>' : ''}${hintBtn}</div>${keypadHTML(q)}</div>`
+    ? `<div class="qbottom">${memo ? memoHTML() : ''}<div class="pad-top">${q.kind==='word' ? '<span class="awin-sp"></span>' : q.kind==='choice' ? '' : `<div class="awin ${q.steps ? 'cap' : ''}" id="awin" aria-live="polite"><small id="awin-cap"></small><span class="v" id="awin-v"></span></div>`}${memo ? '<button type="button" class="memo-toggle" id="memotg">ひっ算<br>メモ</button>' : ''}${hintBtn}</div>${keypadHTML(q)}</div>`
     : `<div class="qbottom"><div class="nopad">${hintBtn}${q.kind==='tap' ? '<button class="btn primary" id="tapdone">これで できた</button>' : ''}<button class="btn primary" id="nextbtn" hidden>つぎへ ▶</button></div></div>`;
-  paint(`${topbar({back: s.mode==='star' ? 'もどる' : '地図', book:false, tools: s.mode!=='ta' && s.mode!=='star'})}<main class="main qscreen">${head}${ta}
+  paint(`${topbar({back: s.mode==='star' ? 'もどる' : '地図', book:false, tools: s.mode!=='ta' && s.mode!=='star', mid:qmid})}<main class="main qscreen">${head}${ta}
     <div class="qmain"><div class="qwrap"><section class="qpanel" id="qpanel">${body}</section><div class="more-chip" id="morechip" aria-hidden="true">▼ したに つづきが あるよ</div></div>${bottom}</div></main>`);
   bindTop(()=> confirmLeave(()=> s.mode==='star' ? startStar() : showMap()));
   if (s.mode === 'ta' || s.mode === 'star') guardUntil = 0; // TA・スターアタックは テンポよく
@@ -2425,7 +2875,7 @@ function showAwin(){
   const s = Q, q = s.list[s.idx], v = $('#awin-v'), w = $('#awin'); if (!v || q.kind==='word') return;
   if (s.st){ const st = s.st, n = st.vals.length;
     v.textContent = st.vals[st.act]; w.classList.toggle('ng', st.ng.has(st.act));
-    const cap = $('#awin-cap'); if (cap) cap.textContent = q.steps.caps ? q.steps.caps[st.act] : st.act===n-1 ? 'こたえ' : `${st.act+1}つめの □`;
+    const cap = $('#awin-cap'); if (cap) cap.innerHTML = 'いま 入れる：<b>' + esc(q.steps.caps ? q.steps.caps[st.act] : st.act===n-1 ? 'こたえ' : `${st.act+1}つめの □`) + '</b>';
     st.vals.forEach((val,i)=>{ const b = $('#box'+i); if (!b) return; b.textContent = val; b.classList.toggle('empty', val===''); b.classList.toggle('ng', st.ng.has(i)); b.classList.toggle('act', i===st.act && s.go==='answer' && !s.locked); });
     return; }
   v.textContent = s.input; w.classList.toggle('ng', !!s.ngShown);
@@ -2582,8 +3032,8 @@ function wordFormHTML(q){
   const op = fixed ? `<span class="wop">${q.op}</span>` : '<button type="button" class="wop" id="wop" aria-label="＋か −を えらぶ">？</button>';
   return `<div class="wform">
     <div class="wrow"><span class="wlabel">しき</span>${f('a')}${op}${f('b')}<span class="wop">＝</span>${f('c')}</div>
-    ${fixed ? '' : '<p class="wmsg ophelp" id="ophelp" style="color:var(--muted);margin:-4px 0 0">「？」を タップして ＋か −に しよう</p>'}
-    <div class="wans"><span class="wlabel">こたえ（たんいつき）</span><output id="wout">□<small>たんいを えらんでね</small></output></div>
+    ${fixed ? '' : '<p class="wmsg ophelp" id="ophelp">「？」を おして ＋か −を えらぼう</p>'}
+    <div class="wans units-bar"><span class="wlabel">たんい</span><div class="units" role="group" aria-label="こたえの たんい">${q.unitOptions.map(u=>`<button type="button" class="unit" data-u="${esc(u)}" aria-pressed="false">${esc(u)}</button>`).join('')}</div></div>
     <p class="wmsg" id="wmsg" role="status"></p></div>`;
 }
 function bindWord(q){
@@ -2798,7 +3248,7 @@ function judge(ok, reveal, val){
   reveal && reveal();
   fb.className = 'feedback ng';
   const ansText = q.kind==='choice' ? q.choices[q.ans] : q.kind==='tap' ? [...q.cells].map(c=>c.replace(',',' × ')).join('、') : q.kind==='word' ? `${q.ans} ${esc(q.unit)}` : q.ans;
-  fb.innerHTML = `<div class="fx">ざんねん。こたえは <b>${ansText}</b>${q.kind==='word' ? compareHTML(q) + `<p style="margin-top:6px">${wordHintText(val)}</p>` : ''}</div>`;
+  fb.innerHTML = `<div class="fx"><span class="ngmark" aria-hidden="true">✕</span>ざんねん。こたえは <b>${ansText}</b>${q.kind==='word' ? compareHTML(q) + `<p style="margin-top:6px">${wordHintText(val)}</p>` : ''}</div>`;
   if (s.mode==='gate'){
     s.miss = (s.miss||0) + 1;
     const lv = $('#lives'); if (lv) lv.outerHTML = gateLivesHTML();
@@ -2901,9 +3351,9 @@ function newSession(node, mode, list, title, sub, done, extra){
 function startLearn(n){
   clearTimers(); setLight(true); setArea(n.area);
   const N = NOTES[n.id];
-  paint(`${topbar({back:'地図', book:false})}<main class="main qscreen"><div class="qtop">${ribbonHTML(n)}<span class="qname">${sq(esc(n.title))}</span></div>
+  paint(`${topbar({back:'地図', book:false, mid:`<span class="qname">${sq(esc(n.title))}</span>`})}<main class="main qscreen">
     <section class="qpanel notepanel"><div class="note"><div class="note-head">${img('anzu_think.png','','あんず')}<h3>${sq(N.t)}</h3></div><p>${sq(N.p)}</p><div class="ex">${N.ex()}</div></div>
-      <div class="row"><button class="btn primary" id="start">れんしゅう ${LC(n.id)}もん（${LP(n.id)}もん 正かいで クリア）</button></div></section></main>`);
+      <div class="startbar"><p class="facts"><span>${LC(n.id)}もん</span><span>${LP(n.id)}もん 正かいで クリア</span></p><button class="btn primary big" id="start">はじめる ▶</button></div></section></main>`);
   bindTop(showMap);
   $('#start').onclick = ()=>{
     const list = learnList(n.id);
@@ -2923,7 +3373,7 @@ function finishLearn(n){
       text:`${NODE[t].title}に もう一ど チャレンジ できるよ。`, actions:[['primary',`${NODE[t].title}へ`, ()=>startTest(NODE[t])], ['','地図へ', ()=>showMap()]] });
   }
   showResult({ title: pass ? 'クリア！' : 'もう すこし！', big:`${ok}<small> / ${LC(n.id)}</small>`, char: pass?'anzu_happy.png':'anzu_think.png',
-    text: pass ? 'つぎの マスへ すすめるよ。' : `${LP(n.id)}もん 正かいで クリア。しゅぎょうノートを 見なおして、もう一回 やってみよう。`,
+    text: pass ? '' : `${LP(n.id)}もん 正かいで クリア。しゅぎょうノートを 見なおして、もう一回 やってみよう。`,
     actions: pass ? withNext([['','もう一回 れんしゅう', ()=>startLearn(n)], ['','地図へ', ()=>showMap()]]) : [['primary','もう一回', ()=>startLearn(n)], ['','地図へ', ()=>showMap()]] });
 }
 
@@ -2937,9 +3387,9 @@ function startTest(n){
   const seenT = new Set(); n.from.forEach((id,k)=>{ list.push(...uniqGen(()=> genFor(id,'test'), per[k], seenT)); });
   list = mixWords(shuffle(list).slice(0, CONFIG.testCount), CONFIG.wordInTest);
   setLight(true); setArea(n.area);
-  paint(`${topbar({back:'地図', book:false})}<main class="main">${ribbonHTML(n)}<section class="result">${img('madousho_closed.png','char','まどうしょ')}
-    <h2>${esc(n.title)}</h2><p>${CONFIG.testCount}もん、ヒントなし。<b>${CONFIG.testPass}もん いじょう</b> 正かいで クリア。クリアすると まどうしょに 新しい ページが うかぶよ。</p>
-    <button class="btn primary" id="start">はじめる</button></section></main>`);
+  paint(`${topbar({back:'地図', book:false})}<main class="main"><section class="result intro">${img('madousho_closed.png','char','')}
+    <h2>${esc(n.title)}</h2><p class="facts"><span>${CONFIG.testCount}もん</span><span>ヒントなし</span><span><b>${CONFIG.testPass}もん</b> 正かいで ごうかく</span></p><p>ごうかくすると まどうしょに 新しい ページが うかぶよ。</p>
+    <button class="btn primary big" id="start">はじめる ▶</button></section></main>`);
   bindTop(showMap);
   $('#start').onclick = ()=> newSession(n,'test',list,n.title,'ヒントなし・1回で こたえよう', ()=> finishTest(n));
 }
@@ -2981,9 +3431,9 @@ function startGate(n, now){
   if (now) return newSession(n,'gate',list,'はじまりの門',GATE_SUB(), ()=> finishGate(true), { miss:0 });
   setLight(true); setArea(0);
   const kk = CONFIG.gateCount - CONFIG.gateWordAt.length - CONFIG.gateBoxAt.length;
-  paint(`${topbar({back:'地図', book:false})}<main class="main"><section class="result">${img('node_gate.png','char','はじまりの門')}
-    <h2>はじまりの門</h2><p>2年の ふりかえり。九九 ${kk}もん・□の 図の もんだい ${CONFIG.gateBoxAt.length}もん・ことばの もんだい ${CONFIG.gateWordAt.length}もん。<b>まちがえて いいのは ${CONFIG.gateMiss}回 だけ</b>。${CONFIG.gateMiss+1}回 まちがえると ストップ。九九の れんしゅうは「九九ねこ」で しっかり やろう。</p>
-    <button class="btn primary" id="start">ちょうせんする</button></section></main>`);
+  paint(`${topbar({back:'地図', book:false})}<main class="main"><section class="result intro">${img('node_gate.png','char','')}
+    <h2>はじまりの門</h2><p class="facts"><span>九九 ${kk}もん</span><span>□の 図 ${CONFIG.gateBoxAt.length}もん</span><span>ことば ${CONFIG.gateWordAt.length}もん</span><span><b>まちがえて いいのは ${CONFIG.gateMiss}回</b></span></p><p>2年の ふりかえり。${CONFIG.gateMiss+1}回 まちがえると ストップ。九九の れんしゅうは「九九ねこ」で しっかり やろう。</p>
+    <button class="btn primary big" id="start">ちょうせんする ▶</button></section></main>`);
   bindTop(showMap);
   $('#start').onclick = ()=> newSession(n,'gate',list,'はじまりの門',GATE_SUB(), ()=> finishGate(true), { miss:0 });
 }
@@ -3004,10 +3454,9 @@ let taTick = null;
 function startTA(n, msg){
   const c = CONFIG.ta[n.id]; const best = S.best[n.id];
   setLight(true); setArea(n.area);
-  paint(`${topbar({back:'地図', book:false})}<main class="main">${ribbonHTML(n)}<section class="result">${img('node_ta.png','char','タイムアタック')}
-    <h2>${esc(n.title)}</h2>${msg ? `<p class="ta-msg">${esc(msg)}</p>` : ''}<p><b>${c.sec}びょう</b> いないに <b>${c.count}もん</b> ぜんぶ 正かいで クリア。まちがえたら おなじ もんだいが もう一ど でるよ。とちゅうで がめんを はなれると やりなおしに なるよ。</p>
-    ${best ? `<div class="stats"><div>ベスト<strong>${best.toFixed(1)}びょう</strong></div></div>` : ''}
-    <button class="btn primary" id="start">スタート</button></section></main>`);
+  paint(`${topbar({back:'地図', book:false})}<main class="main"><section class="result intro">${img('node_ta.png','char','')}
+    <h2>${esc(n.title)}</h2>${msg ? `<p class="ta-msg">${esc(msg)}</p>` : ''}<p class="facts"><span><b>${c.sec}びょう</b></span><span><b>${c.count}もん</b></span><span>ぜんぶ 正かいで クリア</span>${best ? `<span>ベスト <b>${best.toFixed(1)}びょう</b></span>` : ''}</p><p>まちがえたら おなじ もんだいが もう一ど でるよ。とちゅうで がめんを はなれると やりなおしに なるよ。</p>
+    <button class="btn primary big" id="start">スタート ▶</button></section></main>`);
   bindTop(showMap);
   $('#start').onclick = ()=>{
     const list = uniqGen(()=> taGen(n.id), c.count);
@@ -3058,9 +3507,9 @@ const FUN_INTRO = { s1:'九九の ひょうの「？」に はいる 数を こ�
 function startSide(n){
   const isFun = n.type==='fun';
   setLight(true); setArea(n.area);
-  paint(`${topbar({back:'地図', book:false})}<main class="main"><section class="result">${img(isFun?'kohaku_happy.png':'kohaku_idle.png','char','こはく')}
-    <h2>${esc(n.title)}</h2><p>${isFun ? FUN_INTRO[n.id] : 'これまでの マスから いろいろ でるよ。'}${isFun ? 'おたのしみだにゃ！' : 'わすれて いないか たしかめよう。'}</p>
-    <div class="row"><button class="btn primary" id="start">やってみる</button></div></section></main>`);
+  paint(`${topbar({back:'地図', book:false})}<main class="main"><section class="result intro">${img(isFun?'kohaku_happy.png':'kohaku_idle.png','char','')}
+    <h2>${esc(n.title)}</h2><p class="facts"><span>${isFun ? CONFIG.funCount : CONFIG.reviewCount}もん</span><span>まちがえても だいじょうぶ</span></p><p>${isFun ? FUN_INTRO[n.id] : 'これまでの マスから いろいろ でるよ。'}${isFun ? 'おたのしみだにゃ！' : 'わすれて いないか たしかめよう。'}</p>
+    <button class="btn primary big" id="start">やってみる ▶</button></section></main>`);
   bindTop(showMap);
   $('#start').onclick = ()=>{
     let list;
@@ -3079,9 +3528,9 @@ function startSide(n){
    ========================================================= */
 function startGoal(n){
   setLight(true); setArea(GOAL_AREA);
-  paint(`${topbar({back:'地図', book:false})}<main class="main"><section class="result">${img('madousho_open.png','char','まどうしょ')}
-    <h2>3年の まとめ</h2><p>${CONFIG.goalCount}もん、ヒントなし。<b>${CONFIG.goalPass}もん いじょう</b>で まどうしょの さいごの ページが うかぶ。</p>
-    <button class="btn primary" id="start">はじめる</button></section></main>`);
+  paint(`${topbar({back:'地図', book:false})}<main class="main"><section class="result intro">${img('madousho_open.png','char','')}
+    <h2>3年の まとめ</h2><p class="facts"><span>${CONFIG.goalCount}もん</span><span>ヒントなし</span><span><b>${CONFIG.goalPass}もん</b> 正かいで ごうかく</span></p><p>ごうかくすると まどうしょの さいごの ページが うかぶ。</p>
+    <button class="btn primary big" id="start">はじめる ▶</button></section></main>`);
   bindTop(showMap);
   $('#start').onclick = ()=>{
     const seenG = new Set();
@@ -3111,19 +3560,17 @@ function writePage(key, after){
   const P = PAGES[key]; const blanks = P.parts.filter(p=>typeof p!=='string'); let k = 0;
   const draw = ()=>{
     paint(`${topbar({book:false})}<main class="main"><div class="book-wrap">
-      <div class="book-head">${img('madousho_open.png','','まどうしょ')}<div style="flex:1"><h2 class="serif">まどうしょに かきこもう</h2><small>あてはまる ことばを えらんで、まとめを かんせいさせよう</small></div>${img('anzu_cheer.png','cheer','あんず')}</div>
+      <div class="book-head">${img('madousho_open.png','','')}<div style="flex:1"><h2 class="serif">まどうしょに かきこもう</h2><small>${k < blanks.length ? 'あてはまる ことばを えらぼう' : '&nbsp;'}</small></div></div>
       <div class="page" id="wpage"><h3>${esc(P.title)}</h3><div class="txt">${pageTextHTML(key, k, k)}</div>
         ${k < blanks.length ? `<div class="page-choices">${shuffle(blanks[k].c).map(c=>`<button data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}</div>
-      ${k >= blanks.length ? '<button class="btn primary" id="write">まどうしょに かく</button>' : ''}
+      ${k >= blanks.length ? '<p class="wrote-msg">まどうしょに しるしたよ！</p><button class="btn primary big" id="wgo">すすむ ▶</button>' : ''}
       </div></main>`);
     bindTop();
     app.querySelectorAll('.page-choices button').forEach(b=> b.onclick = ()=>{
       if (b.disabled) return;
       if (b.dataset.c === blanks[k].a){ beep(true); k++; draw(); } else { beep(false); b.classList.add('ng'); b.disabled = true; toast('もう一ど 考えてみよう'); } });
     // かいたら すぐ「しるしたよ！」と「すすむ ▶」（光の もやは 出さない）
-    const w = $('#write'); if (w) w.onclick = ()=>{ if (performance.now() < guardUntil) return; S.pages[key] = true; save();
-      w.outerHTML = '<p class="wrote-msg">まどうしょに しるしたよ！</p><button class="btn primary" id="wgo">すすむ ▶</button>';
-      armGuard(); const g = $('#wgo'); g.onclick = ()=>{ if (performance.now() < guardUntil) return; g.disabled = true; after(); }; };
+    if (k >= blanks.length){ S.pages[key] = true; save(); armGuard(); const g = $('#wgo'); g.onclick = ()=>{ if (performance.now() < guardUntil) return; g.disabled = true; after(); }; }
   };
   draw();
 }
@@ -3131,7 +3578,7 @@ function showBook(){
   clearTimers(); setLight(false); screen='book';
   const last = PAGE_ORDER.length - 1;
   const html = PAGE_ORDER.map((key,i)=>{ const P = PAGES[key];
-    if (!S.pages[key]) return `<div class="page locked"><h3>${esc(P.title.split('　')[0])}</h3><div class="txt">まだ 白紙の ページ。${i<last?`チャレンジ${i+1}に ごうかくすると 文字が うかぶ。`:'3年の まとめに ごうかくすると 文字が うかぶ。'}</div></div>`;
+    if (!S.pages[key]) return `<div class="page locked"><h3>${esc(P.title.split('　')[0])}</h3><div class="txt">${i<last?`チャレンジ${i+1}に ごうかくすると 文字が うかぶ`:'3年の まとめに ごうかくすると 文字が うかぶ'}</div></div>`;
     return `<div class="page"><h3>${esc(P.title)}</h3><div class="txt">${pageTextHTML(key, 99, -1)}</div></div>`; }).join('');
   paint(`${topbar({back:'地図', book:false})}<main class="main"><div class="book-wrap">
     <div class="book-head">${img('madousho_open.png','','まどうしょ')}<div><h2 class="serif">あんずの まどうしょ</h2><small>${PAGE_ORDER.filter(k=>S.pages[k]).length} / ${PAGE_ORDER.length} ページ</small></div></div>${html}</div></main>`);
@@ -3159,8 +3606,9 @@ function showResult(o){
   let redo = '';
   if (o.redo){ const list = S.retry[o.redo]||[];
     redo = `<div class="redo-list">${list.map(r=>`<div class="redo-item ${r.done?'done':''}"><span>${sq(esc(NODE[r.id].title))}</span><button class="btn ${r.done?'':'primary'}" data-go="${r.id}">${r.done?'✓ できた':'やりなおす ▶'}</button></div>`).join('')}</div>`; }
-  paint(`${topbar({back:'地図', book:false})}<main class="main"><section class="result">
-    ${o.char ? img(o.char,'char','') : ''}<h2>${o.title}</h2>${o.big ? `<div class="big">${o.big}</div>` : ''}<p>${o.text||''}</p>${o.extra||''}${redo}
+  const tone = /think/.test(o.char||'') ? 'res-ng' : /anzu_happy|anzu_cheer|kohaku_happy/.test(o.char||'') ? 'res-ok' : '';
+  paint(`${topbar({back:'地図', book:false})}<main class="main"><section class="result ${tone}">
+    ${o.char ? img(o.char,'char','') : ''}<h2>${tone ? `<span class="resmark" aria-hidden="true">${tone==='res-ok' ? '✓' : '↻'}</span>` : ''}${o.title}</h2>${o.big ? `<div class="big">${o.big}</div>` : ''}${o.text ? `<p>${o.text}</p>` : ''}${o.extra||''}${redo}
     <div class="row">${o.actions.map((a,i)=>`<button class="btn ${a[0]}" data-a="${i}">${a[1]}</button>`).join('')}</div></section></main>`);
   bindTop(showMap); armGuard();
   app.querySelectorAll('[data-a]').forEach(b=> b.onclick = ()=>{ if (performance.now() < guardUntil) return; o.actions[+b.dataset.a][2](); });
@@ -3186,7 +3634,7 @@ function showEnding(){
       <div class="end-top"><h2 class="serif">3年の まどうしょ かんせい！</h2><p class="end-next serif">4<ruby>年<rt>ねん</rt></ruby><ruby>編<rt>へん</rt></ruby>へ つづく</p></div>
       <div class="end-pages">${pages}</div>
       <div class="end-bottom"><div class="end-recs">${recs}</div>
-        <div class="end-acts">${starOpen() ? '<button class="btn primary" id="to-star2">月の しょこ チャレンジへ ▶</button>' : `<p class="end-lock">月の しょこ チャレンジは ${esc(starLockText().replace('ぜんぶ 満点で ひらくよ。',' ぜんぶ 満点で ひらくよ。'))}</p><button class="btn primary" id="to-star2">地図で 満点を めざす ▶</button>`}
+        <div class="end-acts">${starOpen() ? '<button class="btn primary" id="to-star2">月の しょこ チャレンジへ ▶</button>' : `<p class="end-lock">月の しょこ チャレンジは、ぜんぶ 満点で ひらくよ（のこり ${perfectMissing().length}こ）</p><button class="btn primary" id="to-star2">地図で 満点を めざす ▶</button>`}
           <div class="end-sub"><button class="btn ghost" id="tobook">まどうしょを 見る</button><button class="btn ghost" id="tomap">地図へ</button><button class="btn ghost" id="tojumon">📜 じゅもん</button></div></div></div>
     </div></section></main>`);
   bindTop();
@@ -3210,7 +3658,7 @@ function perfectMissing(){
   return m;
 }
 function starOpen(){ return S.settings.unlockAll || (isDone('goal') && perfectMissing().length===0); }
-function starLockText(){ return isDone('goal') ? `ぜんぶ 満点で ひらくよ。あと：${perfectMissing().join('、')}` : '3年の まとめの あと、ぜんぶ 満点で ひらくよ'; }
+function starLockText(){ const m = perfectMissing(); return isDone('goal') ? `ぜんぶ 満点で ひらくよ。のこり ${m.length}こ（つぎ：${m[0]}）` : '3年の まとめの あと、ぜんぶ 満点で ひらくよ'; }
 function starCount(){ return Math.floor((S.star.score||0) / CONFIG.star.starsPer); }
 function rankOf(score){ const r = CONFIG.star.ranks; let k = 0; r.forEach((v,i)=>{ if (score >= v) k = i; }); return k; }
 // もんだいの しゅるいと 点（図・ことばの もんだい・ひっ算は 出さない）
@@ -3383,7 +3831,7 @@ function applyJumon(st){
 function showJumon(tab){
   const m = document.createElement('div'); m.className = 'modal'; const t0 = performance.now(); let input = '';
   const len = makeJumon(freshState()).length;
-  const groups = (str, n)=>{ const a = [...str]; let out = ''; for (let i=0;i<n;i++){ if (i && i%4===0) out += '<i class="gap"></i>'; out += `<span class="jc ${a[i]?'':'empty'}">${a[i]||''}</span>`; } return out; };
+  const groups = (str, n)=>{ const a = [...str]; let out = ''; for (let i=0;i<n;i++){ if (i%4===0) out += (i ? '</span>' : '') + '<span class="jg">'; out += `<span class="jc ${a[i]?'':'empty'}">${a[i]||''}</span>`; } return out + '</span>'; };
   const draw = ()=>{
     m.innerHTML = `<div class="dialog jumon" role="dialog" aria-modal="true" aria-label="ふっかつの じゅもん">
       <div class="jhead"><h2>📜 ふっかつの じゅもん</h2><button class="jx" id="jclose" aria-label="とじる">×</button></div>
